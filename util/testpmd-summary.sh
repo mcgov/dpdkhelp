@@ -8,6 +8,10 @@
 # are dropped since they usually cover a partial stats period.
 # usage: testpmd-summary.sh [--direction rx|tx] [--label <name>] <testpmd log>
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt awk
+
 DIRECTION="rx"
 LABEL=""
 OPTIONS="h"

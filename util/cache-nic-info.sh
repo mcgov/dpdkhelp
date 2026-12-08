@@ -8,6 +8,10 @@
 #   <mac> <interface> <ip>/<prefix>[,<ip>/<prefix>...]
 # usage: cache-nic-info.sh --device eth1[,eth2]
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ip awk
+
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 # dpdkhelp/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"

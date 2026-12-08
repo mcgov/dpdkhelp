@@ -77,11 +77,19 @@ function element_count_cs() {
     echo "${#elements[@]}"
 }
 function is_mana_vm () {
-    # check for the mana pci id and return 0 if anything is found
-    [[ -n $(lspci -d 1414:00ba:0200) ]]
+    # check for a mana pci device (1414:00ba, class 0200) in sysfs, so pciutils isn't needed
+    local dev
+    for dev in /sys/bus/pci/devices/*; do
+        [[ "$(cat "$dev/vendor" 2> /dev/null)" == "0x1414" ]] \
+            && [[ "$(cat "$dev/device" 2> /dev/null)" == "0x00ba" ]] \
+            && [[ "$(cat "$dev/class" 2> /dev/null)" == 0x0200* ]] \
+            && return 0
+    done
+    return 1
 }
 function get_network_pci_devices () {
     # list all devices of device class network
+    command -v lspci > /dev/null || { damn "lspci not found, install pciutils"; return 1; }
     lspci -d ::0200
 }
 function damn() {

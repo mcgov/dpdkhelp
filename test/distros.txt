@@ -1,0 +1,22 @@
+# distros for test/distro-build-test.sh, from the MANA supported distro list:
+# https://learn.microsoft.com/en-us/azure/virtual-network/accelerated-networking-overview#for-virtual-machines-vms-with-the-microsoft-mana-adapter
+# name         family  image urn
+ubuntu2204     apt     Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest
+ubuntu2404     apt     Canonical:ubuntu-24_04-lts:server:latest
+ubuntu2604     apt     Canonical:ubuntu-26_04-lts:server:latest
+debian12       apt     Debian:debian-12:12-gen2:latest
+debian13       apt     Debian:debian-13:13-gen2:latest
+rhel96         dnf     RedHat:RHEL:96-gen2:latest
+rhel10         dnf     RedHat:RHEL:100-gen2:latest
+alma9          dnf     almalinux:almalinux-x86_64:9-gen2:latest
+alma10         dnf     almalinux:almalinux-x86_64:10-gen2:latest
+rocky9         dnf     resf:rockylinux-x86_64:9-base:latest
+rocky10        dnf     resf:rockylinux-x86_64:10-base:latest
+oracle9        dnf     Oracle:Oracle-Linux:ol98-lvm-gen2:latest
+oracle10       dnf     Oracle:Oracle-Linux:ol102-lvm-gen2:latest
+azurelinux3    tdnf    MicrosoftCBLMariner:azure-linux-3:azure-linux-3-gen2:latest
+# azure linux 4 isn't published in westus3 yet; add it here when it is
+sles15sp5      zypper  SUSE:sles-15-sp5:gen2:latest
+sles15sp6      zypper  SUSE:sles-15-sp6:gen2:latest
+sles15sp7      zypper  SUSE:sles-15-sp7:gen2:latest
+sles16         zypper  SUSE:sles-16-0-x86-64:gen2:latest

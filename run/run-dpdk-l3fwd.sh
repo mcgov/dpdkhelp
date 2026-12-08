@@ -15,6 +15,10 @@
 #            [--l3fwd <path>] [--dry-run] [-- <extra l3fwd app args>]
 # l3fwd runs until it's interrupted (SIGINT), use timeout -s INT to limit the run.
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ip awk timeout
+
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 UTIL_DIR="$(dirname "$SCRIPT_DIR")/util"
 # dpdkhelp/.dpdkcache
@@ -248,7 +252,7 @@ echo "$RUN_L3FWD_CMD"
 
 [[ -n "$DRY_RUN" ]] && exit 0
 
-sudo ufw disable || true
+"$(dirname "$SCRIPT_DIR")/dist/run.sh" disable-firewall || echo "Warning: could not disable the firewall" 1>&2
 # NOTE: don't remove this leading period
 #shellcheck disable=SC1091
 . ./rerun-dpdk-l3fwd.sh 2>&1

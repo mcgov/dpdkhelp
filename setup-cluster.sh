@@ -71,8 +71,8 @@ for pid in "${pids[@]}"; do
 done;
 
 if [[ -n "$INSTALL_DEPS" ]]; then
-    "$SCRIPT_DIR/mssh" -i "$ssh_key_path" --hosts "$hosts" -- 'dpdkhelp/install/setup/enable-build-deps.sh && dpdkhelp/install/setup/install-build-deps.sh' || {
-        echo "could not enable build-deps."; exit 1;
+    "$SCRIPT_DIR/mssh" -i "$ssh_key_path" --hosts "$hosts" -- 'dpdkhelp/install/setup/install-build-deps.sh' || {
+        echo "could not install build-deps."; exit 1;
     }
 fi
 

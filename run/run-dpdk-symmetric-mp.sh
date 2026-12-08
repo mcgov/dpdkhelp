@@ -3,7 +3,13 @@
 # author: mamcgove at microsoft aka @mcgov on github
 
 # path helpers
+
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt timeout
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
+# shellcheck disable=SC1091
+source "$(dirname "$SCRIPT_DIR")/util/functions.sh"
 # dpdkhelp/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
 [[ -d "$CACHE_DIR" ]] && [[ -f "$CACHE_DIR/vdev_arg" ]] || {
@@ -82,10 +88,10 @@ echo "Using $VDEV_ARG as the vdev arg args"
 if [[ -n "$USE_ASAN_OPTIONS" ]]; then
     ASAN_OPTIONS=detect_leaks=false
     # shellcheck disable=SC2155
-    LD_PRELOAD=$(find /usr/lib -name libasan.so) || echo "Warning, could not find libasan in /usr/lib" 1>&2;
+    LD_PRELOAD=$(find /usr/lib /usr/lib64 -name libasan.so -print -quit 2> /dev/null) || echo "Warning, could not find libasan in /usr/lib" 1>&2;
 fi
 
-if [[ $PROC_ID -eq 0 ]] && [[ -n $(lspci -d 1414:00ba:0200) ]]; then
+if [[ $PROC_ID -eq 0 ]] && is_mana_vm; then
     sudo -E ASAN_OPTIONS="$ASAN_OPTIONS" LD_PRELOAD="$LD_PRELOAD" /usr/local/share/dpdk/examples/devname/build/devname "$VDEV_ARG"
     sleep 2
 fi

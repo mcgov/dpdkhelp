@@ -13,6 +13,10 @@
 #
 # usage: setup-l3fwd-route.sh --route <dst cidr>,<gateway ip>,<gateway mac> [--route ...] [--remove]
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../../dist/lib.sh"
+require-command getopt ip
+
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 UTIL_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")/util"
 # shellcheck disable=SC1091

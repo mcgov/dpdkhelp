@@ -1,9 +1,14 @@
 #! /bin/bash
 # SPDX-License-Identifier: MIT
+# build and install rdma-core from the source in the current directory
 # script dir
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 # install/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
+DIST_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")/dist"
+# shellcheck disable=SC1091
+source "$DIST_DIR/lib.sh"
+require-command cmake make gcc pkg-config getopt
 
 OPTIONS="h"
 LONGOPTIONS="32bit,help"
@@ -27,7 +32,7 @@ while true; do
             ;;
         --32bit)
             DPDK_BUILD_32BIT="true"
-            shift 2
+            shift
             ;;
         --)
             shift
@@ -43,13 +48,16 @@ done
 CMAKE_ARGS_I386='-DIN_PLACE=0 -DNO_MAN_PAGES=1 -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_C_COMPILER=/usr/bin/i686-linux-gnu-gcc -DCMAKE_C_FLAGS=-m32'
 CMAKE_ARGS_DEFAULT='-DIN_PLACE=0 -DNO_MAN_PAGES=1 -DCMAKE_INSTALL_PREFIX=/usr'
 if [[ -n "$DPDK_BUILD_32BIT" ]]; then
-    "$(dirname "$SCRIPT_DIR")/setup/apt-retry.sh" install -y gcc-i686-linux-gnu pkg-config
+    # only implemented for apt, the run script fails loudly on other distros
+    "$DIST_DIR/run.sh" install-32bit-toolchain || die "could not install the 32 bit toolchain"
     CMAKE_ARGS="$CMAKE_ARGS_I386"
     export PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig
 else
     CMAKE_ARGS="$CMAKE_ARGS_DEFAULT"
 fi
-cmake $CMAKE_ARGS \
+require-file ./CMakeLists.txt "run $0 from the rdma-core source directory"
+# shellcheck disable=SC2086
+cmake $CMAKE_ARGS . \
 || { echo "cmake for rdma-core failed!" ; exit 1; }
 
 sudo make -j \

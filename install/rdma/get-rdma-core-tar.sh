@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT
 # author: mamcgove at microsoft aka @mcgov on github
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
+# shellcheck disable=SC1091
+source "$(dirname "$(dirname "$SCRIPT_DIR")")/dist/lib.sh"
+require-command wget tar
 # install/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
 mkdir -p "$CACHE_DIR"

@@ -1,5 +1,9 @@
 #! /bin/bash
 # SPDX-License-Identifier: MIT
+
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../../../dist/lib.sh"
+require-command systemctl
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 
 L3FWD_IP_ROUTE_SERVICE_FILE="/etc/systemd/system/l3fwd-ip-route.service"

@@ -49,7 +49,7 @@ done
     echo "Found --required '$REQUIRED_VERSION' and --available '$AVAILABLE_VERSION'" 1>&2
     exit 1;
 }
-# dpkg compare if it's available
-command -v dpkg > /dev/null && {
-        dpkg --compare-versions "$REQUIRED_VERSION" le "$AVAILABLE_VERSION"; exit $?;
-}
+# shellcheck disable=SC1091
+source "$(dirname "$(dirname "$(readlink -f "$0")")")/dist/lib.sh"
+# sort -V instead of dpkg --compare-versions so this works on every distro
+version_ge "$AVAILABLE_VERSION" "$REQUIRED_VERSION"

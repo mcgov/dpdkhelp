@@ -4,6 +4,10 @@
 # Collect NIC names from a comma separated list of private IPs and update
 # enableAcceleratedNetworking for all of them with a single ARM deployment.
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command az jq getopt
+
 OPTIONS="g:h"
 LONGOPTIONS="rg:,toggle,help,private-ip:,set:,template:,what-if,api-version:"
 # Parse the options

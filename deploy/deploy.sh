@@ -7,9 +7,11 @@
 #   l3fwd.bicep (--template l3fwd): sender, forwarder and receiver VMs for l3fwd
 # usage: deploy.sh -g <resource-group> -l <region> [--template main|l3fwd|<file>] [--vm-size <size>]
 #            [--admin-user <user>] [--ssh-key <pubkey path>] [--param name=value]...
-#            [--data-nics <n>] [--name-prefix <prefix>] [--ssh-source <cidr>]
+#            --ssh-source <cidr> [--data-nics <n>] [--name-prefix <prefix>]
 #            [--nsg-rules <json array | json file>] [--rg-tag key=value]... [--avset-tag key=value]...
 #            [--avset-properties <json object | json file>] [--output-file <path>]
+# --ssh-source is required: the only address range allowed to ssh to the VMs, ex: "$(curl -s https://api.ipify.org)/32".
+#   it's also the default source for --nsg-rules entries. ranges wider than /16 are refused.
 # the availability set is only created when avset tags or properties are given.
 # env: AVSET_PROPERTIES_FILE and AVSET_TAGS_FILE (json object files) set the avset properties/tags,
 #      --avset-properties overrides AVSET_PROPERTIES_FILE, --avset-tag pairs are added to AVSET_TAGS_FILE.
@@ -66,12 +68,14 @@ while true; do
         -h|--help)
             echo "Usage: $0 -g|--resource-group <name> -l|--location <region> [--vm-size <size>]"
             echo "          [--admin-user <user>] [--ssh-key <pubkey path>] [--data-nics <n>] [--name-prefix <prefix>]"
-            echo "          [--ssh-source <cidr>] [--nsg-rules <json array|file>] [--rg-tag key=value]... [--avset-tag key=value]..."
+            echo "          --ssh-source <cidr> [--nsg-rules <json array|file>] [--rg-tag key=value]... [--avset-tag key=value]..."
             echo "          [--template main|l3fwd|<file.bicep>] [--param name=value]..."
             echo "  --template: main.bicep (default, testpmd pair) or l3fwd.bicep (sender/forwarder/receiver)"
             echo "  --param: set any template parameter, the value is used as json if it parses as a number,"
             echo "      bool, object or array, otherwise as a string. ex: --param subnetPairs=2"
             echo "  --admin-user defaults to \$USER ($USER), --ssh-key defaults to ~/.ssh/id_rsa.pub"
+            echo "  --ssh-source: required, the only source allowed to ssh to the VMs, ex: your public IP as 1.2.3.4/32"
+            echo "      (curl -s https://api.ipify.org). it's also the default source for --nsg-rules entries"
             echo "  --nsg-rules: extra inbound rules (priority 101-200), ex:"
             echo "      '[{\"name\":\"allow-iperf\",\"destinationPortRange\":\"5201\",\"protocol\":\"Tcp\"}]'"
             echo "  --avset-tag: tag the availability set, ex: --avset-tag <tag=value>"
@@ -103,6 +107,12 @@ while true; do
         --param)
             [[ "$2" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] || { echo "Error: --param must be name=value"; exit 1; }
             param_value="${2#*=}"
+            # keep the ssh source in one place so it's always validated
+            if [[ "${2%%=*}" == sshSourceAddressPrefix ]]; then
+                SSH_SOURCE="$param_value"
+                shift 2
+                continue
+            fi
             if [[ "$param_value" =~ ^(-?[0-9]+|true|false|null)$ ]] || [[ "$param_value" =~ ^[[:space:]]*[\{\[] ]]; then
                 add_param "${2%%=*}" "$param_value"
             else
@@ -132,7 +142,7 @@ while true; do
             shift 2
             ;;
         --ssh-source)
-            add_param sshSourceAddressPrefix "\"$(json_escape "$2")\""
+            SSH_SOURCE="$2"
             shift 2
             ;;
         --nsg-rules)
@@ -183,8 +193,26 @@ done
 [[ -n "$ADMIN_USER" ]] || { echo "Error: no --admin-user and \$USER is not set"; exit 1; }
 [[ -f "$SSH_KEY" ]] || { echo "Error: ssh public key $SSH_KEY not found, use --ssh-key"; exit 1; }
 command -v az > /dev/null || { echo "Error: az cli not found"; exit 1; }
+[[ -n "$SSH_SOURCE" ]] || {
+    echo "Error: --ssh-source is required, it's the only address range allowed to ssh to the VMs."
+    echo "       ex: --ssh-source $(curl -fsS --max-time 5 https://api.ipify.org 2> /dev/null || echo '<your public ip>')/32"
+    exit 1
+}
+# refuse anything that opens ssh to the internet or a very large range
+if [[ "$SSH_SOURCE" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+    SSH_SOURCE="$SSH_SOURCE/32"
+fi
+[[ "$SSH_SOURCE" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$ ]] || {
+    echo "Error: --ssh-source '$SSH_SOURCE' must be an IPv4 address or CIDR, ex: 1.2.3.4/32 (not '*', 'Internet' or a service tag)"
+    exit 1
+}
+(( ${SSH_SOURCE#*/} >= 16 )) || {
+    echo "Error: --ssh-source '$SSH_SOURCE' is too wide, ssh must not be opened to the internet (use /16 or narrower)"
+    exit 1
+}
 
 add_param location "\"$(json_escape "$LOCATION")\""
+add_param sshSourceAddressPrefix "\"$SSH_SOURCE\""
 add_param adminUsername "\"$(json_escape "$ADMIN_USER")\""
 add_param sshPublicKey "\"$(json_escape "$(tr -d '\r\n' < "$SSH_KEY")")\""
 [[ -n "$NSG_RULES" ]] && add_param nsgRules "$NSG_RULES"

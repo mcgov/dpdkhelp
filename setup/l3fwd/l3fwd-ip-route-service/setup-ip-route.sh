@@ -6,6 +6,10 @@
 # setup-ip-route.sh
 # A script to set up the service to persist the l3fwd ip route rules.
 # Users should disable the service if they want to run other tests that need multiple nics.
+
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../../../dist/lib.sh"
+require-command ip awk
 TOOLS_DIR="/opt/lsg-tools/mmdpdk"
 #_SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 
