@@ -33,7 +33,7 @@ while true; do
     case "$1" in
         -h|--help)
             echo "Usage: $0 -l|--location <region> [-g|--resource-group <name>] [-i|--key <ssh private key>] [--keep] [--keep-on-failure]"
-            echo "  deploy:  [--vm-size <size>] [--data-nics <n>] [--admin-user <user>] [--ssh-source <cidr>]"
+            echo "  deploy:  [--vm-size <size>] [--data-nics <n>] [--admin-user <user>] --ssh-source <cidr>"
             echo "           [--nsg-rules <json|file>] [--rg-tag key=value]... [--avset-tag key=value]... [--avset-properties <json|file>]"
             echo "  setup:   [--install-rdma-core] [--install-kernel]  (dpdk and deps are always installed)"
             echo "  run:     [--pmd auto|netvsc|mana] [-t|--timeout <seconds>] [--log-dir <dir>] [-- <run-dpdk-testpmd.sh args>]"
@@ -56,7 +56,12 @@ while true; do
             ssh_key_path="$2"
             shift 2
             ;;
-        --vm-size|--data-nics|--admin-user|--ssh-source|--nsg-rules|--rg-tag|--avset-tag|--avset-properties)
+        --ssh-source)
+            SSH_SOURCE="$2"
+            DEPLOY_ARGS+=( "$1" "$2" )
+            shift 2
+            ;;
+        --vm-size|--data-nics|--admin-user|--nsg-rules|--rg-tag|--avset-tag|--avset-properties)
             DEPLOY_ARGS+=( "$1" "$2" )
             [[ "$1" == "--admin-user" ]] && ADMIN_USER="$2"
             shift 2
@@ -94,6 +99,7 @@ done
 TESTPMD_ARGS=( "$@" )
 
 [[ -n "$LOCATION" ]] || { echo "Error: provide --location"; exit 1; }
+[[ -n "$SSH_SOURCE" ]] || { echo "Error: provide --ssh-source <your public ip>/32, it's the only source allowed to ssh to the VMs"; exit 1; }
 [[ -f "$ssh_key_path" ]] && [[ -f "$ssh_key_path.pub" ]] || {
     echo "Error: need ssh key $ssh_key_path and $ssh_key_path.pub, use -i|--key"
     exit 1

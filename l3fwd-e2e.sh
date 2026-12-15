@@ -34,7 +34,7 @@ while true; do
         -h|--help)
             echo "Usage: $0 -l|--location <region> [-g|--resource-group <name>] [-i|--key <ssh private key>] [--keep] [--keep-on-failure]"
             echo "  deploy:  [--vm-size <size>] [--forwarder-vm-size <size>] [--subnet-pairs <1-3>] [--admin-user <user>]"
-            echo "           [--ssh-source <cidr>] [--nsg-rules <json|file>] [--rg-tag key=value]... [--avset-tag key=value]..."
+            echo "           --ssh-source <cidr> [--nsg-rules <json|file>] [--rg-tag key=value]... [--avset-tag key=value]..."
             echo "           [--avset-properties <json|file>]"
             echo "  setup:   [--install-rdma-core] [--install-kernel]  (dpdk and deps are always installed)"
             echo "  run:     [--pmd auto|netvsc|mana] [-t|--timeout <ntttcp seconds>] [--ports <n>] [--threads <n>]"
@@ -69,7 +69,12 @@ while true; do
             DEPLOY_ARGS+=( --param "subnetPairs=$2" )
             shift 2
             ;;
-        --vm-size|--admin-user|--ssh-source|--nsg-rules|--rg-tag|--avset-tag|--avset-properties)
+        --ssh-source)
+            SSH_SOURCE="$2"
+            DEPLOY_ARGS+=( "$1" "$2" )
+            shift 2
+            ;;
+        --vm-size|--admin-user|--nsg-rules|--rg-tag|--avset-tag|--avset-properties)
             DEPLOY_ARGS+=( "$1" "$2" )
             [[ "$1" == "--admin-user" ]] && ADMIN_USER="$2"
             shift 2
@@ -107,6 +112,7 @@ done
 L3FWD_ARGS=( "$@" )
 
 [[ -n "$LOCATION" ]] || { echo "Error: provide --location"; exit 1; }
+[[ -n "$SSH_SOURCE" ]] || { echo "Error: provide --ssh-source <your public ip>/32, it's the only source allowed to ssh to the VMs"; exit 1; }
 [[ -f "$ssh_key_path" ]] && [[ -f "$ssh_key_path.pub" ]] || {
     echo "Error: need ssh key $ssh_key_path and $ssh_key_path.pub, use -i|--key"
     exit 1

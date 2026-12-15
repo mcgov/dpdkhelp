@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT
 # author: mamcgove at microsoft aka @mcgov on github
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../../../dist/lib.sh"
+require-command getopt
+
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 OPTIONS="g:d:r:"
 LONGOPTIONS="gateway:,route-via:,destination:"

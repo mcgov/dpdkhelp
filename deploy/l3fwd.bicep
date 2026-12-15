@@ -38,13 +38,17 @@ param adminUsername string
 @description('SSH public key for the admin user.')
 param sshPublicKey string
 
-@description('Source address prefix allowed to ssh to the VMs (priority 100 rule).')
-param sshSourceAddressPrefix string = '*'
+@minLength(1)
+@description('''Required. Source address prefix allowed to ssh to the VMs (priority 100 rule), ex: your public IP
+as "1.2.3.4/32". There's no default so ssh is never opened to the internet by accident. Also the default
+source for nsgRules entries.''')
+param sshSourceAddressPrefix string
 
 @maxLength(100)
 @description('''Additional inbound NSG rules, assigned priority 101-200 in order. Each entry is a flat object:
 { "name": "allow-iperf", "destinationPortRange": "5201", "protocol": "Tcp", "sourceAddressPrefix": "1.2.3.4/32" }
-Any securityRule property can be set; protocol, ports and address prefixes default to "*",
+Any securityRule property can be set; sourceAddressPrefix defaults to sshSourceAddressPrefix,
+protocol, ports and destination address prefixes default to "*",
 access defaults to "Allow" and direction to "Inbound". priority is always overridden.''')
 param nsgRules array = []
 
@@ -104,7 +108,7 @@ var extraRules = [for (rule, i) in nsgRules: {
   name: rule.name
   properties: union(
     { protocol: '*', access: 'Allow', direction: 'Inbound' },
-    contains(rule, 'sourceAddressPrefixes') ? {} : { sourceAddressPrefix: '*' },
+    contains(rule, 'sourceAddressPrefixes') ? {} : { sourceAddressPrefix: sshSourceAddressPrefix },
     contains(rule, 'sourcePortRanges') ? {} : { sourcePortRange: '*' },
     contains(rule, 'destinationAddressPrefixes') ? {} : { destinationAddressPrefix: '*' },
     contains(rule, 'destinationPortRanges') ? {} : { destinationPortRange: '*' },

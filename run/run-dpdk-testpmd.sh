@@ -11,6 +11,10 @@
 # set --queue and --core-list and --nb-cores arguments to tune performance,
 # defaults will be picked otherwise and may not be optimal.
 # path helpers
+
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ip lscpu timeout
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
 # dpdkhelp/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
@@ -159,7 +163,7 @@ if [[ "$FWDMODE" == "txonly" ]]; then
     done
 fi
 
-sudo ufw disable || true;
+"$(dirname "$SCRIPT_DIR")/dist/run.sh" disable-firewall || echo "Warning: could not disable the firewall" 1>&2
 
 # if queue count and core list (or just nb-cores) weren't provided, set defaults
 [[ -z "$FWD_CORES" ]] && FWD_CORES=$(element_count_cs "$CORE_LIST")

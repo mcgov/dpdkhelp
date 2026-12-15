@@ -8,6 +8,9 @@
 
 
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
+# shellcheck disable=SC1091
+source "$(dirname "$SCRIPT_DIR")/dist/lib.sh"
+require-command getopt ip modprobe
 # dpdkhelp/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
 [[ -d "$CACHE_DIR" ]] || mkdir -p "$CACHE_DIR"
@@ -59,10 +62,8 @@ while true; do
     esac
 done
 
-function is_mana_vm () {
-    # check for the mana pci device id
-    [[ -n $(lspci -d 1414:00ba:0200) ]]
-}
+# shellcheck disable=SC1091
+source "$(dirname "$SCRIPT_DIR")/util/functions.sh"
 
 # if no devices specified, pick a reasonable default
 if [[ "${#devices[@]}" -eq 0 ]]; then
@@ -141,7 +142,7 @@ echo -n "$VDEV_ARG" > "$CACHE_DIR"/vdev_arg
     sudo modprobe uio_hv_generic \
     && echo "f8615163-df3e-46c5-913f-f2d2f965ed0e" \
     | sudo tee "/sys/bus/vmbus/drivers/uio_hv_generic/new_id" || {
-        echo "Could not load uio_hv_generic module!" 1>&2;
+        echo "Could not load uio_hv_generic module! Is CONFIG_UIO_HV_GENERIC enabled in the $(uname -r) kernel on $DIST_NAME?" 1>&2;
         exit 1;
     }
 }

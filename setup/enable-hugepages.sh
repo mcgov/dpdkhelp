@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT
 # author: @mcgov on github ( mamcgove@microsoft.com )
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt mount
+
 OPTIONS="s:c:hN:"
 LONGOPTIONS="help,size:,count:,node:"
 node_id="*"

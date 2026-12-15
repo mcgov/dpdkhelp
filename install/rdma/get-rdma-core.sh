@@ -5,6 +5,9 @@
 OPTIONS="v:G:R:P:"
 LONGOPTIONS="version:,rdma-git:,rdma-ref:,patch-url;"
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
+# shellcheck disable=SC1091
+source "$(dirname "$(dirname "$SCRIPT_DIR")")/dist/lib.sh"
+require-command wget tar git getopt
 # install/.dpdkcache/
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
 [[ -d "$CACHE_DIR" ]] || mkdir -p "$CACHE_DIR"

@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT
 # author: mamcgove at microsoft aka @mcgov on github
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command az getopt
+
 OPTIONS="g:i:h"
 LONGOPTIONS="rg:,vm-index:,toggle,help,private-ip:,set:"
 # Parse the options

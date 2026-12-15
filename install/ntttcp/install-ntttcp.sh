@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: MIT
 # author: mamcgove at microsoft aka @mcgov on github
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../../dist/lib.sh"
+require-command git make gcc
+
 NTTTCP_DIR="./ntttcp"
 if [ -d "$NTTTCP_DIR" ]; then
     rm -rf "$NTTTCP_DIR"

@@ -36,7 +36,8 @@ An existing resource group is never deleted. Logs go to `logs/$resource_group/<t
 
 ``` bash
 az login
-./testpmd-pair-e2e.sh -l $region [-g $resource_group] [--vm-size Standard_D8s_v5] [--pmd auto|netvsc|mana] [--keep]
+my_ip=$(curl -s https://api.ipify.org)  # ssh to the VMs is only allowed from this address
+./testpmd-pair-e2e.sh -l $region --ssh-source $my_ip/32 [-g $resource_group] [--vm-size Standard_D8s_v5] [--pmd auto|netvsc|mana] [--keep]
 ```
 
 To put the VMs in an availability set with extra tags or properties, export json object files before deploying:
@@ -58,11 +59,11 @@ Before l3fwd starts it checks that the sender and receiver can't ping each other
 the run fails if traffic can get around the forwarder.
 
 ``` bash
-./deploy/deploy.sh -g $resource_group -l $region --template l3fwd [--param subnetPairs=2 --param forwarderVmSize=Standard_D16s_v5]
+./deploy/deploy.sh -g $resource_group -l $region --template l3fwd --ssh-source $my_ip/32 [--param subnetPairs=2 --param forwarderVmSize=Standard_D16s_v5]
 ./setup-cluster.sh --hosts $user@$forwarder,$user@$sender,$user@$receiver --install-deps --install-dpdk
 ./run/run-l3fwd.sh --forwarder $user@$forwarder --sender $user@$sender --receiver $user@$receiver [--pmd auto|netvsc|mana] [-t 30]
 # or all of it, end-to-end:
-./l3fwd-e2e.sh -l $region [-g $resource_group] [--subnet-pairs 2 --forwarder-vm-size Standard_D16s_v5] [--keep]
+./l3fwd-e2e.sh -l $region --ssh-source $my_ip/32 [-g $resource_group] [--subnet-pairs 2 --forwarder-vm-size Standard_D16s_v5] [--keep]
 ```
 
 The forwarder needs 1 + 2 * subnet pairs nics, Standard_D8s_v5 supports 4 (1 pair).

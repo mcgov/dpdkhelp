@@ -7,6 +7,10 @@
 # accelerated networking VFs (mana/mlx) are not listed, the setup scripts find them from the netvsc nic.
 # usage: list-dpdk-nics.sh [--exclude eth0[,eth1]]
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ip
+
 EXCLUDE="eth0"
 OPTIONS="h"
 LONGOPTIONS="help,exclude:"

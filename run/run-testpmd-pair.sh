@@ -15,6 +15,10 @@
 # args after -- are passed to run-dpdk-testpmd.sh on both VMs (ex: --queues 4 --core-list 2,4,6,8)
 # env: START_DELAY seconds to wait for the receiver to start before the sender (default 15)
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ssh timeout
+
 ssh_key_path="$HOME/.ssh/id_rsa"
 PMD="auto"
 TIMEOUT=120

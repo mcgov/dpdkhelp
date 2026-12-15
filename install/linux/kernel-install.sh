@@ -4,13 +4,16 @@
 
 # Script to install dependencies and setup an Azure VM with MANA for DPDK
 # requires a MANA compatible kernel, rdma-core, and dpdk
-# This script is for ubuntu server >= 22.04 and RHEL >= 8.4
+# This script is for the distros with dist/<family>/install-kernel-build-deps.sh (apt and dnf for now)
 
 SCRIPT_DIR=$(readlink -f "$(dirname "$0")")
-#../setup
-SETUP_DIR="$(dirname "$SCRIPT_DIR")/setup"
 # install/.dpdkcache
 CACHE_DIR="$(dirname "$SCRIPT_DIR")/.dpdkcache"
+DIST_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")/dist"
+# shellcheck disable=SC1091
+source "$DIST_DIR/lib.sh"
+require-dist
+require-command git wget tar getopt
 [[ -d "$CACHE_DIR" ]] || mkdir -p "$CACHE_DIR"
 
 OPTIONS="P:G:T:R:vhk"
@@ -108,34 +111,10 @@ function get_cores_for_build {
 # this throws off the driver_id fields and requires some tinkering for now.
 # note the special steps in the rdma-core installation path below.
 
-# hacky os detection, do not copypaste unless you want to look silly
-# tested on 22.04 and RHEL 8.6/9.2
-if command -v apt; then
-    export DEBIAN_FRONTEND=noninteractive;
-    "$SETUP_DIR/apt-retry.sh" update -y -q;
-    # shellcheck disable=SC2015
-    "$SETUP_DIR/enable-build-deps.sh" && \
-        "$SETUP_DIR/apt-retry.sh" build-dep -y -q dpdk rdma-core && \
-        "$SETUP_DIR/apt-retry.sh" install -y -q flex bison libssl-dev libelf-dev python3-pip dwarves libnuma-dev libpcap-dev libdw-dev dwarves elfutils \
-    || { 
-        echo "could not install dependencies"; exit 1;
-    }
-elif command -v yum; then
-    sudo yum update
-    sudo yum -y groupinstall "Development Tools"
-    sudo yum install -y cmake gcc libudev-devel \
-     libnl3-devel pkg-config \
-     valgrind python3-devel python3-docutils \
-     flex bison openssl-devel unzip dwarves \
-     elfutils-devel python3-pip python3-pyelftools meson dwarves libpcap-devel \
-     tar wget dos2unix psmisc "kernel-devel-$(uname -r)" \
-     librdmacm-devel libmnl-devel kernel-modules-extra numactl-devel \
-     kernel-headers elfutils-libelf-devel ninja-build libbpf-devel
-     assert_success
-else
-    echo "unsupported os, exiting..."
-    exit 1;
-fi
+# distro specific packages live in dist/<family>/install-kernel-build-deps.sh, see dist/README.md
+"$DIST_DIR/run.sh" install-kernel-build-deps || {
+    echo "could not install dependencies"; exit 1;
+}
 mkdir -p /tmp/linux && cd /tmp/linux || { echo "error: could not cd to /tmp/linux"; exit 1; }
 LINUX_SOURCE_FOLDER="./linux"
 # pick Linux repo and tag to build, 6.4 release has all the vpci and mana bits.

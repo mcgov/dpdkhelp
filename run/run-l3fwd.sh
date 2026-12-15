@@ -32,6 +32,10 @@
 #            [-t|--timeout <seconds>] [--ports <n>] [--threads <n>] [--skip-setup] [--log-dir <dir>]
 #            [-i <key>] [-- <run-dpdk-l3fwd.sh args>]
 
+# shellcheck disable=SC1091
+source "$(dirname "$(readlink -f "$0")")/../dist/lib.sh"
+require-command getopt ssh awk sed timeout
+
 ssh_key_path="$HOME/.ssh/id_rsa"
 PMD="auto"
 TIMEOUT=30
@@ -159,7 +163,8 @@ function setup_endpoint() {
         echo "Error: could not install ntttcp on $role $host, see $LOG_DIR/ntttcp-install-$role.log" 1>&2
         return 1
     }
-    rssh "$host" 'sudo ufw disable > /dev/null 2>&1 || true'
+    rssh "$host" 'dpdkhelp/dist/run.sh disable-firewall > /dev/null 2>&1' \
+        || echo "Warning: could not disable the firewall on $role $host" 1>&2
 }
 
 function setup_forwarder() {
