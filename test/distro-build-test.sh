@@ -131,6 +131,10 @@ step 03-rdma-core bash -c 'cd ~/src/rdma/rdma-core-$RDMA_VERSION && ~/dpdkhelp/i
 step 04-get-dpdk bash -c 'rm -rf ~/src/dpdk && mkdir -p ~/src && cd ~/src && ~/dpdkhelp/install/dpdk/get-dpdk-git.sh --ref $DPDK_REF'
 step 05-dpdk bash -c '~/dpdkhelp/install/dpdk/install-dpdk.sh --dir ~/src/dpdk'
 step 06-verify bash -c 'export PKG_CONFIG_PATH=\$(ls -d /usr/local/lib*/pkgconfig /usr/local/lib/*/pkgconfig 2>/dev/null | paste -sd:); pkg-config --modversion libdpdk && command -v dpdk-testpmd && sudo ldconfig -p | grep -E "libmana|librte_net_mana"'
+step 07-examples bash -c 'for example in l3fwd multi_process/symmetric_mp devname; do
+    app="/usr/local/share/dpdk/examples/\$example/build/\${example##*/}"
+    [[ -f "\$app" && -x "\$app" ]] || { echo "missing example executable: \$app"; exit 1; }
+done'
 echo ALL PASS >> "\$OUT/result"
 EOF
 }

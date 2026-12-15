@@ -34,4 +34,11 @@ BUILD_DEPS=(
 # sles 15's python3 is 3.6, too old for pip meson, so try a newer python too.
 # systemd-devel is optional: sles 15 sp5/sp6 images ship a libsystemd0 newer than the
 # systemd-devel in their update repos (LTSS skew), and neither rdma-core nor dpdk needs it.
-OPTIONAL_BUILD_DEPS=( meson python3-pyelftools libpcap-devel python311 systemd-devel )
+OPTIONAL_BUILD_DEPS=( meson python3-pyelftools python311 systemd-devel )
+# These libpcap.pc versions advertise private link dependencies that libpcap-devel
+# doesn't pull in. Install the set together or leave optional pcap support off.
+case "$DIST_ID:$DIST_VERSION" in
+    sles:15.5) OPTIONAL_BUILD_DEPS+=( "libpcap-devel dbus-1-devel" ) ;;
+    sles:15.6) OPTIONAL_BUILD_DEPS+=( "libpcap-devel dbus-1-devel systemd-devel" ) ;;
+    *) OPTIONAL_BUILD_DEPS+=( libpcap-devel ) ;;
+esac

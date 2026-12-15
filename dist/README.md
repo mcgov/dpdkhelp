@@ -99,8 +99,8 @@ every `packages.sh`.
 ## Test status
 
 Build test means: `test/distro-build-test.sh <name>` (deps, rdma-core 59.0
-tarball build, dpdk v25.11 git build, then check that `libdpdk`, `dpdk-testpmd`,
-`libmana` and `librte_net_mana` are installed). Last full run: 2026-11-23,
+tarball build, dpdk v25.11 git build, then check DPDK metadata, testpmd, MANA
+libraries and the installed `l3fwd`, `symmetric_mp` and `devname` executables). Last full run: 2026-11-23,
 Standard_D2s_v5 in westus3. The OOT MANA driver hasn't been verified on
 any distro yet.
 
@@ -121,7 +121,7 @@ any distro yet.
 | Oracle Linux 10 | oracle10 | pass | image has no `tar`; root LV is grown to fill the 64G disk |
 | Azure Linux 3 | azurelinux3 | pass |  |
 | Azure Linux 4 | - | pending | no marketplace image in westus3 yet |
-| SLES 15 SP5 | sles15sp5 | pass | systemd-devel optional (LTSS libsystemd0 skew); pyelftools via venv + meson native file |
-| SLES 15 SP6 | sles15sp6 | pass | same as sp5 |
+| SLES 15 SP5 | sles15sp5 | pass | static examples verified 2026-12-15 with libpcap-devel and dbus-1-devel |
+| SLES 15 SP6 | sles15sp6 | pass | static examples verified 2026-12-15 without optional libpcap (no matching systemd-devel) |
 | SLES 15 SP7 | sles15sp7 | pass |  |
 | SLES 16 | sles16 | pass |  |

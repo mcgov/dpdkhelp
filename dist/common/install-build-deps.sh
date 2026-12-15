@@ -4,7 +4,7 @@
 
 # install the packages needed to build rdma-core and dpdk, from dist/<family>/packages.sh:
 #   BUILD_DEPS           required, fails if any can't be installed
-#   OPTIONAL_BUILD_DEPS  installed one at a time, warns if one can't be installed
+#   OPTIONAL_BUILD_DEPS  one transaction per entry; space-separated packages are installed together
 # usage: dist/run.sh install-build-deps
 # runs, in order: enable-repos (if the family has it), pkg-refresh, pkg-install BUILD_DEPS,
 # pkg-install OPTIONAL_BUILD_DEPS, ensure-python-tools (meson and pyelftools)
@@ -28,9 +28,10 @@ fi
 "$DIST_DIR/run.sh" pkg-refresh || die "could not refresh the package metadata on $DIST_NAME"
 "$DIST_DIR/run.sh" pkg-install "${BUILD_DEPS[@]}" \
     || die "could not install the build dependencies on $DIST_NAME: ${BUILD_DEPS[*]}"
-for pkg in "${OPTIONAL_BUILD_DEPS[@]}"; do
-    PKG_RETRY_ATTEMPTS=1 "$DIST_DIR/run.sh" pkg-install "$pkg" > /dev/null 2>&1 \
-        || warn "optional build dependency '$pkg' could not be installed on $DIST_NAME, continuing"
+for entry in "${OPTIONAL_BUILD_DEPS[@]}"; do
+    read -r -a pkgs <<< "$entry"
+    PKG_RETRY_ATTEMPTS=1 "$DIST_DIR/run.sh" pkg-install "${pkgs[@]}" > /dev/null 2>&1 \
+        || warn "optional build dependency '$entry' could not be installed on $DIST_NAME, continuing"
 done
 "$DIST_DIR/run.sh" ensure-python-tools || die "could not install meson and pyelftools on $DIST_NAME"
 echo "installed the rdma-core and dpdk build dependencies on $DIST_NAME"

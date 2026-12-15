@@ -153,11 +153,7 @@ for example in "l3fwd" "multi_process/symmetric_mp" "devname"; do
     # sudo resets PATH and PKG_CONFIG_PATH, pass them through so make can find pkg-config and libdpdk
     cd /usr/local/share/dpdk/examples/"$example" \
     && sudo env "PATH=$PATH" "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" make static \
-    || {
-        echo "Could not build example app $example!";
-        
-        #exit 1;
-    }
+    || die "could not build static example $example"
     PATH_UPDATE="$PATH_UPDATE:/usr/local/share/dpdk/examples/$example/build"
 done
 # NOTE: this will get lost if the image is generalized
